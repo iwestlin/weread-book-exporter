@@ -107,11 +107,13 @@ def refine_chapter_text(text):
         merged.append(cur)
         idx += 1
 
+    # 标题行加哨兵，防止标题以“）”等结尾时被下面的断句合并规则吞并到正文
+    merged = [(b + "\x00") if b.startswith("#") else b for b in merged]
     res = "\n\n".join(merged)
     res = re.sub(r"([^\n。！？；：…<>][”）》」])\n\n(?=[^#<\[!\n*])", r"\1", res)
     res = re.sub(r"([，、；——])\n\n(?=[^#<\[!\n*])", r"\1", res)
     res = re.sub(r"([。！？，、；：][“《「][^”》」\n]{1,10}[”》」])\n\n(?=[^#<\[!\n*])", r"\1", res)
-    return res
+    return res.replace("\x00", "")
 
 
 def read_book(book_id, dir_suffix="_v2"):
